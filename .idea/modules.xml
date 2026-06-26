@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/seven_years.iml" filepath="$PROJECT_DIR$/seven_years.iml" />
+      <module fileurl="file://$PROJECT_DIR$/android/seven_years_android.iml" filepath="$PROJECT_DIR$/android/seven_years_android.iml" />
+    </modules>
+  </component>
+</project>
