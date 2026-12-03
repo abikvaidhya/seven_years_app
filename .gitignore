@@ -10,6 +10,14 @@ build/
 /.idea/
 /lib/core/config/
 /supabase/
+!/supabase/
+supabase/*
+!/supabase/migrations/
+supabase/migrations/*
+!/supabase/migrations/20260302120500_faith_centered_swipes.sql
+!/supabase/migrations/20260302120600_opposite_gender_discovery.sql
+!/supabase/migrations/20260302120700_normalize_discovery_gender.sql
+!/supabase/migrations/20260302120800_explicit_opposite_gender.sql
 
 # Directory created by dartdoc
 # If you don't generate documentation locally you can remove this line.

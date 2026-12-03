@@ -8,13 +8,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/user_profile.dart';
-import '../../data/repositories/matching_repository.dart';
 import '../../providers/matching_provider.dart';
 import '../prayers/prayers_page.dart';
 import '../chat/chat_list_page.dart';
 import '../settings/settings_page.dart';
 
-/// Main shell with bottom nav + Tinder-style matching stack.
+/// Main shell with bottom navigation and faith-centered discovery cards.
 class MatchingPage extends ConsumerStatefulWidget {
   const MatchingPage({super.key});
 
@@ -45,7 +44,7 @@ class _MatchingPageState extends ConsumerState<MatchingPage> {
           next.lastMatchId != prev?.lastMatchId &&
           mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("It's a match!")),
+          const SnackBar(content: Text("You're online!")),
         );
       }
     });
@@ -115,11 +114,11 @@ class _MatchingPageState extends ConsumerState<MatchingPage> {
                   icon: const Icon(Icons.refresh_rounded),
                   tooltip: 'Refresh',
                 ),
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(Icons.tune_rounded),
-                  tooltip: 'Filters (coming soon)',
-                ),
+                // IconButton(
+                //   onPressed: () {},
+                //   icon: const Icon(Icons.tune_rounded),
+                //   tooltip: 'Filters (coming soon)',
+                // ),
               ],
             ),
           ),
@@ -131,16 +130,18 @@ class _MatchingPageState extends ConsumerState<MatchingPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _ActionButton(
-                    icon: Icons.close_rounded,
-                    color: Colors.grey[700]!,
-                    bg: Colors.grey.withValues(alpha: 0.12),
+                    icon: Icons.volunteer_activism_rounded,
+                    color: AppTheme.primary,
+                    bg: AppTheme.primary.withValues(alpha: 0.12),
+                    label: 'Pray for them',
                     onTap: () =>
                         _swiperController.swipe(CardSwiperDirection.left),
                   ),
                   _ActionButton(
-                    icon: Icons.favorite_rounded,
-                    color: AppTheme.primary,
-                    bg: AppTheme.primary.withValues(alpha: 0.12),
+                    icon: Icons.connect_without_contact_rounded,
+                    color: AppTheme.secondary,
+                    bg: AppTheme.secondary.withValues(alpha: 0.12),
+                    label: 'Connect with them',
                     onTap: () =>
                         _swiperController.swipe(CardSwiperDirection.right),
                   ),
@@ -208,18 +209,19 @@ class _MatchingPageState extends ConsumerState<MatchingPage> {
       controller: _swiperController,
       cardsCount: state.profiles.length,
       numberOfCardsDisplayed:
-          state.profiles.length >= 2 ? 2 : state.profiles.length,
+          state.profiles.length > 5 ? 5 : state.profiles.length,
       backCardOffset: const Offset(0, 28),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       onSwipe: (previous, current, direction) {
         final profile = state.profiles[previous];
-        final swipeDir = direction == CardSwiperDirection.right
-            ? SwipeDirection.like
-            : SwipeDirection.pass;
-        ref.read(matchingProvider.notifier).swipe(
-              profile: profile,
-              direction: swipeDir,
-            );
+        final notifier = ref.read(matchingProvider.notifier);
+        if (direction == CardSwiperDirection.right) {
+          notifier.connectWithThem(profile);
+        } else if (direction == CardSwiperDirection.left) {
+          notifier.prayForThem(profile);
+        } else {
+          return false;
+        }
         return true;
       },
       cardBuilder: (context, index, percentX, percentY) {
@@ -353,6 +355,7 @@ class _ActionButton extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.bg,
+    required this.label,
     required this.onTap,
   });
 
@@ -360,20 +363,28 @@ class _ActionButton extends StatelessWidget {
   final IconData icon;
   final Color color;
   final Color bg;
+  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: bg,
-          shape: BoxShape.circle,
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: bg,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: size * 0.42),
+          ),
         ),
-        child: Icon(icon, color: color, size: size * 0.42),
       ),
     );
   }

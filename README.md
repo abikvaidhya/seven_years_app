@@ -32,7 +32,7 @@ lib/
 ├── features/
 │   ├── auth/                 # Sign in / Sign up
 │   ├── landing/              # Splash + API preload + biometric gate
-│   ├── matching/             # Tinder-style discover + bottom nav shell
+│   ├── matching/             # Faith-centered discovery + bottom nav shell
 │   ├── prayers/              # Global prayer wall + add prayer
 │   ├── chat/                 # Messenger-style list (detail later)
 │   ├── profile/              # Edit profile
@@ -71,8 +71,8 @@ static const String supabaseAnonKey = 'eyJ...';
 
 SQL lives in [`supabase/migrations/`](supabase/migrations/). See [`supabase/README.md`](supabase/README.md).
 
-- Fresh project: run `20260302120000_initial_schema.sql`, then `20260302120100_harden_backend.sql`
-- Existing project (tables already applied): run **only** `20260302120100_harden_backend.sql`
+- Fresh project: run the migrations in timestamp order through `20260302120800_explicit_opposite_gender.sql`
+- Existing project: apply `20260302120800_explicit_opposite_gender.sql` after the existing backend migrations
 
 5. **Run**
 
@@ -95,7 +95,7 @@ flutter run
 
 - Landing screen with biometric gate + auth bootstrap
 - Email/password auth gate
-- Tinder-style matching UI (demo data, ready for Supabase feed)
+- Faith-centered profile discovery UI (demo data, ready for Supabase feed)
 - Global Prayer Wall (list, pray, add request, optimistic updates)
 - Chat list UI (Messenger + Twitter hybrid)
 - Settings: theme toggle, biometric switch, edit profile entry, request data, delete profile, sign out
@@ -104,7 +104,7 @@ flutter run
 
 ## Next (when you ask)
 
-1. Real matching feed from Supabase + like/pass + mutual match logic
+1. Real matching feed from Supabase + pray/connect actions + mutual connection logic
 2. Chat detail screen + Realtime messages (optional encryption)
 3. Photo upload with image_picker + Storage
 4. Church verification flow

@@ -59,11 +59,18 @@ class MatchingNotifier extends StateNotifier<MatchingState> {
     }
   }
 
-  Future<SwipeResult?> swipe({
-    required UserProfile profile,
-    required SwipeDirection direction,
-  }) async {
-    // Keep local list stable while CardSwiper advances; RPC excludes on reload.
+  Future<SwipeResult?> prayForThem(UserProfile profile) {
+    return _recordSwipe(profile, SwipeDirection.prayForThem);
+  }
+
+  Future<SwipeResult?> connectWithThem(UserProfile profile) {
+    return _recordSwipe(profile, SwipeDirection.connectWithThem);
+  }
+
+  Future<SwipeResult?> _recordSwipe(
+    UserProfile profile,
+    SwipeDirection direction,
+  ) async {
     try {
       final result = await _ref.read(matchingRepositoryProvider).recordSwipe(
             toUserId: profile.id,

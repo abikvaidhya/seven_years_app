@@ -14,10 +14,17 @@ final matchingRepositoryProvider = Provider<MatchingRepository>((ref) {
 });
 
 enum SwipeDirection {
-  like,
-  pass;
+  prayForThem,
+  connectWithThem;
 
-  String get apiValue => name;
+  String get apiValue {
+    switch (this) {
+      case SwipeDirection.prayForThem:
+        return 'pray';
+      case SwipeDirection.connectWithThem:
+        return 'connect';
+    }
+  }
 }
 
 class SwipeResult {
@@ -49,25 +56,66 @@ class MatchingRepository {
     int limit = 20,
     int offset = 0,
   }) async {
-    final data = await _logs.run(
-      'Getting matching profiles',
-      () => _client.rpc(
-        'get_discovery_profiles',
-        params: {
-          'p_limit': limit,
-          'p_offset': offset,
-        },
-      ),
-    );
+    if (limit <= 0) return const [];
 
-    return (data as List).map((e) {
-      final map = Map<String, dynamic>.from(e as Map);
-      // Discovery cards omit private fields; fill required timestamps if absent.
-      map.putIfAbsent('created_at', () => DateTime.now().toIso8601String());
-      map.putIfAbsent('updated_at', () => DateTime.now().toIso8601String());
-      map.putIfAbsent('full_name', () => '');
-      return UserProfile.fromJson(map);
-    }).toList();
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw StateError('Cannot load discovery profiles while signed out');
+    }
+
+    final ownProfile = await _logs.run(
+      'Getting profile gender for discovery',
+      () => _client
+          .from('profiles')
+          .select('gender')
+          .eq('id', userId)
+          .maybeSingle(),
+    );
+    final ownGender = (ownProfile?['gender'] as String?)?.trim().toLowerCase();
+    final wantedGender = switch (ownGender) {
+      'female' => 'male',
+      'male' => 'female',
+      _ => throw StateError(
+          'Set your profile gender to male or female to discover profiles',
+        ),
+    };
+
+    final profiles = <UserProfile>[];
+    var pageOffset = offset;
+    const pageSize = 20;
+
+    while (profiles.length < limit) {
+      final data = await _logs.run(
+        'Getting matching profiles',
+        () => _client.rpc(
+          'get_discovery_profiles',
+          params: {
+            'p_limit': pageSize,
+            'p_offset': pageOffset,
+          },
+        ),
+      );
+      final rows = data as List;
+
+      for (final row in rows) {
+        final map = Map<String, dynamic>.from(row as Map);
+        final profileGender =
+            (map['gender'] as String?)?.trim().toLowerCase();
+        if (profileGender != wantedGender) continue;
+
+        // Discovery cards omit private fields; fill required timestamps if absent.
+        map.putIfAbsent('created_at', () => DateTime.now().toIso8601String());
+        map.putIfAbsent('updated_at', () => DateTime.now().toIso8601String());
+        map.putIfAbsent('full_name', () => '');
+        profiles.add(UserProfile.fromJson(map));
+        if (profiles.length == limit) break;
+      }
+
+      if (rows.length < pageSize) break;
+      pageOffset += rows.length;
+    }
+
+    return profiles;
   }
 
   Future<SwipeResult> recordSwipe({
@@ -75,7 +123,9 @@ class MatchingRepository {
     required SwipeDirection direction,
   }) async {
     final data = await _logs.run(
-      direction == SwipeDirection.like ? 'Sending like' : 'Passing profile',
+      direction == SwipeDirection.connectWithThem
+          ? 'Connecting with them'
+          : 'Praying for them',
       () => _client.rpc(
         'record_swipe',
         params: {

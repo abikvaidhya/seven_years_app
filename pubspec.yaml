@@ -32,7 +32,7 @@ dependencies:
   iconsax: ^0.0.8
   gap: ^3.0.1
   cached_network_image: ^4.0.0
-  flutter_card_swiper: ^7.0.0          # Tinder-style swiper
+  flutter_card_swiper: ^7.0.0
   photo_view: ^0.15.0
 
   # Forms & validation
